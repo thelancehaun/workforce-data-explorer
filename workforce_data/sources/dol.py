@@ -98,7 +98,7 @@ def get_whd_enforcement(
     return _get_v4("whd", "enforcement", params)
 
 
-def get_h1b_disclosures(year: int = 2024, limit: int = 1000) -> pd.DataFrame:
+def get_h1b_disclosures(year: int = 2026, limit: int = 1000) -> pd.DataFrame:
     """
     H-1B Labor Condition Application (LCA) disclosure data.
 

@@ -70,8 +70,8 @@ HOUR, DAY = 3600, 86400
 
 
 @st.cache_data(ttl=HOUR, show_spinner=False)
-def fetch_fred_topic(topic: str, start_date: str, end_date: str):
-    return fred_connector.get_by_topic(topic, start_date=start_date, end_date=end_date)
+def fetch_fred_topic(topic: str, start_date: str, end_date: str, frequency: Optional[str] = None):
+    return fred_connector.get_by_topic(topic, start_date=start_date, end_date=end_date, frequency=frequency)
 
 
 @st.cache_data(ttl=HOUR, show_spinner=False)
@@ -409,7 +409,7 @@ def render_fred():
             freq_map = {"Monthly": "m", "Quarterly": "q", "Annual": "a", "(source frequency)": None}
             with st.spinner(f"Fetching '{selected_topic}'…"):
                 try:
-                    df, series_id = fetch_fred_topic(selected_topic, str(start_date), str(end_date))
+                    df, series_id = fetch_fred_topic(selected_topic, str(start_date), str(end_date), frequency=freq_map[freq_label])
                     info = fetch_fred_info(series_id)
                     _render_timeseries(df, info, series_id)
                 except Exception as e:
@@ -927,13 +927,20 @@ def render_states():
                                               title=f"JOLTS — {state_name} (thousands)"),
                                 use_container_width=True)
 
-        combined = ur.assign(series="unemployment_rate")
+        export_frames = [
+            ur[["date", "value"]].assign(series="unemployment_rate_pct"),
+            payrolls[["date", "value"]].assign(series="nonfarm_payrolls_thousands"),
+            claims[["date", "value"]].assign(series="weekly_initial_claims"),
+        ]
+        if not jolts.empty:
+            jolts_export = jolts[["date", "value", "series"]].copy()
+            jolts_export["series"] = jolts_export["series"].map({
+                "Job openings": "jolts_job_openings_thousands",
+                "Quits": "jolts_quits_thousands",
+            })
+            export_frames.append(jolts_export)
         st.download_button("Download CSV (all four series)",
-                           pd.concat([
-                               ur.assign(series="unemployment_rate_pct"),
-                               payrolls.assign(series="nonfarm_payrolls_thousands"),
-                               claims.assign(series="weekly_initial_claims"),
-                           ]).to_csv(index=False),
+                           pd.concat(export_frames, ignore_index=True).to_csv(index=False),
                            file_name=f"state_labor_{ab}.csv", mime="text/csv")
     except Exception as e:
         st.error(str(e))
@@ -952,16 +959,17 @@ def render_census():
     with tab1:
         st.caption("Employment, income, commuting, and education by state or county (American Community Survey).")
         variables = census_connector.list_acs_variables()
-        col1, col2, col3 = st.columns([3, 1, 1.4])
+        col1, col2, col3 = st.columns([3, 1.4, 1])
         with col1:
             sel_vars = st.multiselect(
                 "Variables", list(variables), default=["employed", "median_household_income"],
                 format_func=lambda v: v.replace("_", " ").title(),
             )
         with col2:
-            acs_year = st.selectbox("Year", [2023, 2022, 2021, 2019])
-        with col3:
             geography = st.selectbox("Geography", ["state", "county", "national"])
+        with col3:
+            acs_years = [2024, 2023, 2022, 2021, 2019] if geography == "county" else [2025, 2024, 2023, 2022, 2021, 2019]
+            acs_year = st.selectbox("Year", acs_years)
 
         state_fips = None
         if geography == "county":
@@ -1005,7 +1013,7 @@ def render_census():
         with col2:
             qwi_state = st.selectbox("State", list(US_STATES), index=list(US_STATES).index("California"))
         with col3:
-            qwi_years = st.slider("Years", 2010, 2024, (2018, 2024))
+            qwi_years = st.slider("Years", 2010, 2025, (2019, 2025))
 
         if st.button("Fetch QWI Data", type="primary") and sel_ind:
             with st.spinner("Fetching from the Census API…"):
@@ -1150,7 +1158,7 @@ def render_dol():
         st.caption("Employer name, job title, wage offered, and case status for H-1B visa applications.")
         col1, col2 = st.columns([3, 1])
         with col1:
-            h1b_year = st.selectbox("Fiscal year", list(range(2024, 2018, -1)))
+            h1b_year = st.selectbox("Fiscal year", list(range(2026, 2018, -1)))
         with col2:
             st.write("")
             h1b_fetch = st.button("Fetch H-1B Data", type="primary", key="h1b_fetch", use_container_width=True)

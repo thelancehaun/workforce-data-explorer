@@ -75,7 +75,7 @@ def _key_param() -> dict:
 
 def get_acs(
     variables: list[str],
-    year: int = 2022,
+    year: int = 2025,
     geography: str = "state",
     state_fips: Optional[str] = None,
     dataset: str = "acs/acs1",
@@ -86,7 +86,7 @@ def get_acs(
     Args:
         variables: list of ACS variable codes (e.g. ['B23025_004E', 'B19013_001E'])
                    or friendly names from ACS_VARIABLES dict
-        year: survey year (default 2022; acs1 not available for all years/geographies)
+        year: survey year (default 2025; acs1 not available for all years/geographies)
         geography: 'national', 'state', 'county', or 'metro'
         state_fips: 2-digit state FIPS code (e.g. '06' for California) for county queries
         dataset: 'acs/acs1' (1-year) or 'acs/acs5' (5-year, more geography levels)
@@ -148,7 +148,7 @@ def get_qwi(
     indicators: list[str],
     state_fips: str = "*",
     year_start: int = 2015,
-    year_end: int = 2023,
+    year_end: int = 2025,
     geography: str = "state",
     industry: str = "00",
     sex: str = "0",
@@ -223,7 +223,7 @@ def get_qwi(
 
 
 def get_cbp(
-    year: int = 2021,
+    year: int = 2023,
     geography: str = "state",
     naics_code: str = "",
     state_fips: Optional[str] = None,

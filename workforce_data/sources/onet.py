@@ -4,7 +4,7 @@ Data is fetched from onetcenter.org, cached locally, and queried in-memory.
 
 Source: https://www.onetcenter.org/database.html
 License: Creative Commons CC BY 4.0
-Current version: 30.2
+Current version: 30.2 (note: 31.0 switched to CSV/JSON and split Skills into Essential + Transferable)
 """
 
 import io

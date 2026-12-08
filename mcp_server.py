@@ -103,7 +103,7 @@ async def healthz(request):
 @mcp.tool()
 @_ttl_cache(DAY)
 def search_catalog(query: str) -> str:
-    """Search a curated catalog of 78 workforce data sources by topic or keyword.
+    """Search a curated catalog of 89 workforce data sources by topic or keyword.
 
     Returns matching source names, providers, descriptions, and update frequency.
     Useful for discovering what data exists on a topic (e.g. 'remote work',
@@ -210,7 +210,7 @@ def get_occupation_wages(soc_code: str) -> str:
 
 @mcp.tool()
 @_ttl_cache(DAY)
-def get_census_data(variables: str, geography: str = "state", year: int = 2023) -> str:
+def get_census_data(variables: str, geography: str = "state", year: int = 2024) -> str:
     """Fetch Census ACS data for employment, income, commuting, education, and
     demographics — by state, county, or nationally. Variables: employed,
     unemployed, labor_force, not_in_labor_force, median_household_income,
@@ -222,7 +222,7 @@ def get_census_data(variables: str, geography: str = "state", year: int = 2023) 
         variables: Comma-separated variable names
             (e.g. 'employed,median_household_income').
         geography: One of: national, state, county.
-        year: ACS survey year (default 2023).
+        year: ACS survey year (default 2024; 2025 available for state/national).
     """
     return impl.get_census_data(variables, geography=geography, year=year)
 

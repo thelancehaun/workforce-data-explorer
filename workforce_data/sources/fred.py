@@ -208,6 +208,7 @@ def get_by_topic(
     topic: str,
     start_date: Optional[str] = None,
     end_date: Optional[str] = None,
+    frequency: Optional[str] = None,
 ) -> tuple[pd.DataFrame, str]:
     """
     Fetch data for a named topic using the curated SERIES_MAP.
@@ -230,7 +231,7 @@ def get_by_topic(
             f"Use search_series('{topic}') to find a FRED series ID directly."
         )
 
-    df = get_series(series_id, start_date=start_date, end_date=end_date)
+    df = get_series(series_id, start_date=start_date, end_date=end_date, frequency=frequency)
     return df, series_id
 
 

@@ -150,7 +150,7 @@ TOOL_DEFS = [
                 "properties": {
                     "variables": {"type": "string", "description": "Comma-separated variable names (e.g. 'employed,median_household_income')"},
                     "geography": {"type": "string", "description": "One of: national, state, county"},
-                    "year": {"type": "integer", "description": "ACS survey year (default 2023)"},
+                    "year": {"type": "integer", "description": "ACS survey year (default 2024; 2025 available for state/national)"},
                 },
                 "required": ["variables"],
             },
@@ -392,7 +392,7 @@ def get_onet_details(occupation_code: str, data_type: str = "skills") -> str:
         return json.dumps({"error": str(e)})
 
 
-def get_census_data(variables: str, geography: str = "state", year: int = 2023) -> str:
+def get_census_data(variables: str, geography: str = "state", year: int = 2024) -> str:
     from .sources.census import get_acs, list_acs_variables
     var_list = [v.strip() for v in variables.split(",")]
     dataset = "acs/acs5" if geography == "county" else "acs/acs1"
@@ -500,14 +500,14 @@ def get_state_labor_market(state: str) -> str:
     start = (date.today() - timedelta(days=730)).isoformat()
     out: dict[str, Any] = {"state": name}
 
-    for suffix, key, label, chart in [
-        ("UR", "unemployment_rate_pct", f"Unemployment rate — {name}", True),
-        ("NA", "nonfarm_payrolls_thousands", f"Nonfarm payrolls — {name}", False),
-        ("ICLAIMS", "weekly_initial_claims", f"Weekly initial UI claims — {name}", False),
+    for suffix, key, label, chart, yr_offset in [
+        ("UR", "unemployment_rate_pct", f"Unemployment rate — {name}", True, 13),
+        ("NA", "nonfarm_payrolls_thousands", f"Nonfarm payrolls — {name}", False, 13),
+        ("ICLAIMS", "weekly_initial_claims", f"Weekly initial UI claims — {name}", False, 53),
     ]:
         try:
             df = fred_get_series(f"{ab}{suffix}", start_date=start)
-            latest, prev_yr = df.iloc[-1], df.iloc[max(0, len(df) - 13)]
+            latest, prev_yr = df.iloc[-1], df.iloc[max(0, len(df) - yr_offset)]
             out[key] = {
                 "latest": float(latest["value"]),
                 "as_of": f"{latest['date']:%Y-%m-%d}",
